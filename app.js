@@ -1,8 +1,8 @@
 "use strict";
 
-/* ---------- Szimbólum táblák ---------- */
+/* ---------- Symbol tables ---------- */
 
-// \parancs → szimbólum (kis- és nagybetű számít)
+// \command → symbol (case-sensitive)
 const CMDS = {
   A: "∀", forall: "∀", E: "∃", exists: "∃",
   in: "∈", notin: "∉", and: "∧", or: "∨", not: "¬",
@@ -14,79 +14,79 @@ const CMDS = {
   alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", lambda: "λ", pi: "π", sigma: "σ",
 };
 
-// Egyszerű karaktersorozat cserék – a sorrend számít!
+// Plain character sequence replacements – order matters!
 const PAIRS = [
   ["<=>", "⇔"], ["≤>", "⇔"], ["<->", "↔"], ["=>", "⇒"], ["->", "→"],
   ["<=", "≤"], [">=", "≥"], ["!=", "≠"], ["/\\", "∧"], ["\\/", "∨"],
 ];
 
 const TOOLBAR = [
-  { name: "Címkék", items: ["Be:", "Ki:", "Ef:", "Uf:", "Sa:", "Def:"], label: true },
-  { name: "Logika", items: ["∀", "∃", "∧", "∨", "¬", "→", "⇒", "⇔"] },
-  { name: "Halmazok", items: ["∈", "∉", "⊆", "∪", "∩", "∅", "×"] },
-  { name: "Típusok", items: ["ℕ", "ℤ", "ℝ", "𝕃", "𝕊", "𝕂"] },
-  { name: "Relációk", items: ["≤", "≥", "≠", "≡"] },
-  { name: "Egyéb", items: ["Σ", "Π", "∞", "⌊", "⌋", "⌈", "⌉", "[1..n]"] },
-  { name: "Függvények", items: ["SZUMMA", "DARAB", "MAX", "MIN", "VAN", "MINDEN", "KERES", "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL"], label: true },
+  { name: "Labels", items: ["Be:", "Ki:", "Ef:", "Uf:", "Sa:", "Def:"], label: true },
+  { name: "Logic", items: ["∀", "∃", "∧", "∨", "¬", "→", "⇒", "⇔"] },
+  { name: "Sets", items: ["∈", "∉", "⊆", "∪", "∩", "∅", "×"] },
+  { name: "Types", items: ["ℕ", "ℤ", "ℝ", "𝕃", "𝕊", "𝕂"] },
+  { name: "Relations", items: ["≤", "≥", "≠", "≡"] },
+  { name: "Other", items: ["Σ", "Π", "∞", "⌊", "⌋", "⌈", "⌉", "[1..n]"] },
+  { name: "Functions", items: ["SZUMMA", "DARAB", "MAX", "MIN", "VAN", "MINDEN", "KERES", "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL"], label: true },
 ];
 
 const KEYWORDS = ["SZUMMA", "DARAB", "MAXIND", "MININD", "MAX", "MIN", "VAN", "MINDEN", "KERES",
   "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL", "ELSŐ", "UTOLSÓ", "mod", "div", "ha", "különben"];
 
 const TEMPLATES = {
-  "Összegzés": `Feladat: Összegzés
+  "Summation (Összegzés)": `Feladat: Összegzés
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: s∈ℤ
 Ef: -
 Uf: s=SZUMMA(i=1..n, x[i])`,
-  "Megszámolás": `Feladat: Megszámolás
+  "Counting (Megszámolás)": `Feladat: Megszámolás
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: db∈ℕ
 Ef: -
 Uf: db=DARAB(i=1..n, T(x[i]))`,
-  "Maximumkiválasztás": `Feladat: Maximumkiválasztás
+  "Maximum selection (Maximumkiválasztás)": `Feladat: Maximumkiválasztás
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: maxind∈ℕ, maxért∈ℤ
 Ef: n>0
 Uf: (maxind,maxért)=MAX(i=1..n, x[i])`,
-  "Eldöntés": `Feladat: Eldöntés
+  "Decision (Eldöntés)": `Feladat: Eldöntés
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: van∈𝕃
 Ef: -
 Uf: van=VAN(i=1..n, T(x[i]))`,
-  "Mind eldöntés": `Feladat: Mind eldöntés
+  "All-decision (Mind eldöntés)": `Feladat: Mind eldöntés
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: mind∈𝕃
 Ef: -
 Uf: mind=MINDEN(i=1..n, T(x[i]))`,
-  "Keresés": `Feladat: Keresés
+  "Search (Keresés)": `Feladat: Keresés
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: van∈𝕃, ind∈ℕ
 Ef: -
 Uf: (van,ind)=KERES(i=1..n, T(x[i]))`,
-  "Kiválasztás": `Feladat: Kiválasztás
+  "Selection (Kiválasztás)": `Feladat: Kiválasztás
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: ind∈ℕ
 Ef: ∃i∈[1..n]:(T(x[i]))
 Uf: ind=KIVÁLASZT(i≥1, T(x[i]))`,
-  "Másolás": `Feladat: Másolás
+  "Copy (Másolás)": `Feladat: Másolás
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: y∈ℤ[1..n]
 Ef: -
 Uf: y=MÁSOL(i=1..n, f(x[i]))`,
-  "Kiválogatás": `Feladat: Kiválogatás
+  "Filter (Kiválogatás)": `Feladat: Kiválogatás
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: db∈ℕ, y∈ℤ[1..db]
 Ef: -
 Uf: (db,y)=KIVÁLOGAT(i=1..n, T(x[i]), x[i])`,
-  "Kvantoros alak (példa)": `Feladat: Rendezett-e a sorozat?
+  "Quantifier form (example)": `Feladat: Is the sequence sorted?
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: rendezett∈𝕃
 Ef: -
 Uf: rendezett = ∀i∈[1..n-1]:(x[i] ≤ x[i+1])`,
 };
 
-const DEFAULT_TEXT = `Feladat: Hány pozitív szám van egy sorozatban, és van-e köztük páros?
+const DEFAULT_TEXT = `Feladat: How many positive numbers are in the sequence, and is any of them even?
 Be: n∈ℕ, x∈ℤ[1..n]
 Ki: db∈ℕ, van∈𝕃
 Ef: -
@@ -94,7 +94,7 @@ Uf: db=DARAB(i=1..n, x[i]>0) ∧
     van=VAN(i=1..n, x[i]>0 ∧ páros(x[i]))
 Def: páros: ℤ→𝕃, páros(a) = (a mod 2 = 0)
 
-// Gépelj: \\A → ∀, \\in → ∈, <= → ≤, \\N → ℕ, x_i → alsó index
+// Type: \\A → ∀, \\in → ∈, <= → ≤, \\N → ℕ, x_i → subscript
 `;
 
 /* ---------- DOM ---------- */
@@ -105,7 +105,7 @@ const preview = $("#preview");
 const warnings = $("#warnings");
 const STORE = "specEditor.text";
 
-/* ---------- Szöveg beszúrás (visszavonható) ---------- */
+/* ---------- Text insertion (undoable) ---------- */
 
 function insertAt(start, end, text) {
   ed.focus();
@@ -133,7 +133,7 @@ function insertSymbol(sym, isLabel) {
   insertAt(s, e, text);
 }
 
-/* ---------- Automatikus csere gépelés közben ---------- */
+/* ---------- Auto-replace while typing ---------- */
 
 let replacing = false;
 function autoReplace(ev) {
@@ -169,7 +169,7 @@ function convertAll(text) {
   return text;
 }
 
-/* ---------- Előnézet ---------- */
+/* ---------- Preview ---------- */
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const kwRe = new RegExp(`(?<![\\p{L}\\d])(${KEYWORDS.join("|")})(?![\\p{L}\\d])`, "gu");
@@ -192,7 +192,7 @@ function render(text) {
     if (!line.trim()) { out.push('<div class="section-gap"></div>'); continue; }
     const c = line.match(/^\s*\/\/(.*)$/);
     if (c) { out.push(`<div class="comment">${esc(c[1].trim())}</div>`); continue; }
-    const t = line.match(/^\s*feladat\s*:\s*(.*)$/i);
+    const t = line.match(/^\s*(?:feladat|task)\s*:\s*(.*)$/i);
     if (t) { out.push(`<div class="title">${esc(t[1])}</div>`); continue; }
     const m = line.match(/^\s*(be|ki|ef|uf|sa|def)\s*:\s?(.*)$/i);
     if (m) {
@@ -204,44 +204,44 @@ function render(text) {
   preview.innerHTML = out.join("");
 }
 
-/* ---------- Ellenőrzés ---------- */
+/* ---------- Checks ---------- */
 
 function check(text) {
   const w = [];
   const code = text.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
   for (const lab of ["Be", "Ki", "Ef", "Uf"]) {
-    if (!new RegExp(`^\\s*${lab}\\s*:`, "im").test(code)) w.push(`Hiányzik a(z) „${lab}:” rész.`);
+    if (!new RegExp(`^\\s*${lab}\\s*:`, "im").test(code)) w.push(`Missing "${lab}:" section.`);
   }
   const pairs = { "(": ")", "[": "]", "{": "}" };
   const closers = { ")": "(", "]": "[", "}": "{" };
   code.split("\n").forEach((line, i) => {
     const stack = [];
-    // [a..b) félig nyitott intervallumot nem jelzünk hibának
+    // a half-open interval [a..b) is not an error
     for (const ch of line) {
       if (pairs[ch]) stack.push(ch);
       else if (closers[ch]) {
         if (stack.length && (stack[stack.length - 1] === closers[ch] || (ch === ")" && stack[stack.length - 1] === "["))) stack.pop();
-        else { w.push(`${i + 1}. sor: fölösleges „${ch}”.`); break; }
+        else { w.push(`Line ${i + 1}: unexpected "${ch}".`); break; }
       }
     }
-    if (stack.length && !/(∧|∨|,|\(|=)\s*$/.test(line)) w.push(`${i + 1}. sor: lezáratlan „${stack.join(" ")}”.`);
-    for (const u of line.matchAll(/\\([A-Za-z]+)/g)) w.push(`${i + 1}. sor: ismeretlen parancs „\\${u[1]}”.`);
+    if (stack.length && !/(∧|∨|,|\(|=)\s*$/.test(line)) w.push(`Line ${i + 1}: unclosed "${stack.join(" ")}".`);
+    for (const u of line.matchAll(/\\([A-Za-z]+)/g)) w.push(`Line ${i + 1}: unknown command "\\${u[1]}".`);
   });
   warnings.innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join("");
-  $("#check-summary").textContent = w.length ? `⚠️ ${w.length} figyelmeztetés` : "✓ Rendben";
+  $("#check-summary").textContent = w.length ? `⚠️ ${w.length} warning${w.length > 1 ? "s" : ""}` : "✓ OK";
 }
 
-/* ---------- Frissítés, mentés ---------- */
+/* ---------- Update, save ---------- */
 
 let saveTimer;
 function update() {
   render(ed.value);
   check(ed.value);
-  $("#status-save").textContent = "Mentés…";
+  $("#status-save").textContent = "Saving…";
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     localStorage.setItem(STORE, ed.value);
-    $("#status-save").textContent = "Mentve";
+    $("#status-save").textContent = "Saved";
   }, 400);
 }
 
@@ -250,7 +250,7 @@ function updatePos() {
   $("#status-pos").textContent = `${before.length}:${before[before.length - 1].length + 1}`;
 }
 
-/* ---------- Eseménykezelők ---------- */
+/* ---------- Event handlers ---------- */
 
 ed.addEventListener("input", (e) => { autoReplace(e); update(); updatePos(); });
 ["keyup", "click", "select"].forEach((t) => ed.addEventListener(t, updatePos));
@@ -271,7 +271,7 @@ ed.addEventListener("keydown", (e) => {
   }
 });
 
-// Eszköztár
+// Toolbar
 const tb = $("#toolbar");
 for (const g of TOOLBAR) {
   const div = document.createElement("div");
@@ -289,7 +289,7 @@ for (const g of TOOLBAR) {
   tb.appendChild(div);
 }
 
-// Sablonok
+// Templates
 const sel = $("#templates");
 for (const name of Object.keys(TEMPLATES)) sel.add(new Option(name, name));
 sel.addEventListener("change", () => {
@@ -301,14 +301,14 @@ sel.addEventListener("change", () => {
   insertAt(end, end, prefix + t + "\n");
 });
 
-// Másolás / letöltés / megnyitás / nyomtatás
+// Copy / download / open / print
 $("#btn-copy").addEventListener("click", async () => {
   await navigator.clipboard.writeText(ed.value);
-  flash("#btn-copy", "✅ Másolva");
+  flash("#btn-copy", "✅ Copied");
 });
 $("#btn-download").addEventListener("click", () => {
   const blob = new Blob([ed.value], { type: "text/plain;charset=utf-8" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "specifikacio.txt" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "specification.txt" });
   a.click();
   URL.revokeObjectURL(a.href);
 });
@@ -329,7 +329,7 @@ function flash(sel, text) {
   setTimeout(() => (b.textContent = old), 1200);
 }
 
-// Súgó
+// Help
 const helpTable = $("#help-table");
 const seen = new Set();
 for (const [k, v] of Object.entries(CMDS)) {
@@ -342,7 +342,7 @@ for (const [k, v] of PAIRS) {
 }
 $("#btn-help").addEventListener("click", () => $("#help").showModal());
 
-// Téma
+// Theme
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $("#btn-theme").textContent = t === "dark" ? "☀️" : "🌙";
@@ -353,7 +353,7 @@ $("#btn-theme").addEventListener("click", () =>
 setTheme(localStorage.getItem("specEditor.theme") ||
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
-// Indítás
+// Start
 ed.value = localStorage.getItem(STORE) ?? DEFAULT_TEXT;
 update();
 updatePos();

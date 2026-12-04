@@ -1,16 +1,18 @@
-# Specifikáció Szerkesztő
+# Specification Editor
 
-Böngészőben futó szerkesztő formális specifikációk (Be / Ki / Ef / Uf) írásához, programozási tétel sablonokkal.
+A browser-based editor for writing formal specifications (Be / Ki / Ef / Uf) with programming theorem templates.
 
-## Funkciók
+**Live:** https://minasoydal.github.io/spec-editor/
 
-- **Automatikus szimbólumcsere gépelés közben:** `\A` → ∀, `\E` → ∃, `\in` → ∈, `\N` → ℕ, `\Z` → ℤ, `\L` → 𝕃, `<=` → ≤, `!=` → ≠, `->` → →, `/\` → ∧ …
-- **Szimbólum eszköztár** egy kattintásos beszúráshoz
-- **Élő előnézet:** címkék kiemelése, alsó/felső index (`x_i`, `x^2`), kulcsszavak (SZUMMA, DARAB, MAX, VAN, KERES …)
-- **Programozási tétel sablonok:** összegzés, megszámolás, maximumkiválasztás, eldöntés, keresés, kiválasztás, másolás, kiválogatás
-- **Ellenőrzés:** hiányzó részek, zárójelhibák, ismeretlen parancsok
-- Automatikus mentés (localStorage), letöltés `.txt`-ként, fájl megnyitása, nyomtatás / PDF, sötét téma
+## Features
 
-## Használat
+- **Auto-replace while typing:** `\A` → ∀, `\E` → ∃, `\in` → ∈, `\N` → ℕ, `\Z` → ℤ, `\L` → 𝕃, `<=` → ≤, `!=` → ≠, `->` → →, `/\` → ∧ …
+- **Symbol toolbar** for one-click insertion
+- **Live preview:** aligned labels, subscript/superscript (`x_i`, `x^2`), highlighted keywords (SZUMMA, DARAB, MAX, VAN, KERES …)
+- **Programming theorem templates:** summation, counting, maximum selection, decision, search, selection, copy, filter
+- **Checks:** missing sections, bracket errors, unknown commands
+- Autosave (localStorage), download as `.txt`, open files, print / PDF, dark theme
 
-Nincs build lépés – nyisd meg az `index.html`-t a böngészőben, vagy használd a GitHub Pages oldalt.
+## Usage
+
+No build step – open `index.html` in a browser, or use the GitHub Pages link above.
