@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Specifikáció Szerkesztő</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">∀</span>
+      <div>
+        <h1>Specifikáció Szerkesztő</h1>
+        <p>Be · Ki · Ef · Uf – formális specifikációk gyorsan</p>
+      </div>
+    </div>
+    <div class="actions">
+      <select id="templates" title="Programozási tétel sablon beszúrása">
+        <option value="">📐 Sablon beszúrása…</option>
+      </select>
+      <button id="btn-copy" title="Szöveg másolása">📋 Másolás</button>
+      <button id="btn-download" title="Letöltés .txt fájlként">⬇️ Letöltés</button>
+      <label class="btn" title="Fájl megnyitása">📂 Megnyitás<input type="file" id="file-open" accept=".txt,.spec" hidden></label>
+      <button id="btn-print" title="Nyomtatás / PDF">🖨️ PDF</button>
+      <button id="btn-help" title="Gyorsbillentyűk">❔ Súgó</button>
+      <button id="btn-theme" title="Téma váltása">🌙</button>
+    </div>
+  </header>
+
+  <nav id="toolbar" class="toolbar" aria-label="Szimbólumok"></nav>
+
+  <main class="workspace">
+    <section class="pane">
+      <div class="pane-head">
+        <span>Szerkesztő</span>
+        <span class="hint">Tipp: <code>\A</code> → ∀, <code>\in</code> → ∈, <code>&lt;=</code> → ≤, <code>x_i</code> → xᵢ</span>
+      </div>
+      <textarea id="editor" spellcheck="false" autocomplete="off"></textarea>
+      <div class="statusbar">
+        <span id="status-pos">1:1</span>
+        <span id="status-save">Mentve</span>
+      </div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <span>Előnézet</span>
+        <span id="check-summary" class="hint"></span>
+      </div>
+      <article id="preview" class="preview"></article>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+  </main>
+
+  <dialog id="help">
+    <h2>Gyorsbillentyűk</h2>
+    <p>Gépelés közben a parancsok automatikusan szimbólummá alakulnak (szóköz vagy írásjel után).</p>
+    <div id="help-table" class="help-table"></div>
+    <h3>Formázás az előnézetben</h3>
+    <ul>
+      <li><code>x_i</code>, <code>x_{i+1}</code> → alsó index</li>
+      <li><code>x^2</code>, <code>x^{n-1}</code> → felső index</li>
+      <li>Sorok elején: <code>Be:</code>, <code>Ki:</code>, <code>Ef:</code>, <code>Uf:</code>, <code>Sa:</code>, <code>Def:</code>, <code>Feladat:</code></li>
+      <li><code>// megjegyzés</code> → szürke megjegyzés</li>
+    </ul>
+    <form method="dialog"><button>Bezárás</button></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
