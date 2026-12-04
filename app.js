@@ -354,6 +354,9 @@ setTheme(localStorage.getItem("specEditor.theme") ||
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
 // Start
-ed.value = localStorage.getItem(STORE) ?? DEFAULT_TEXT;
+let saved = localStorage.getItem(STORE);
+// Replace the old Hungarian example text if it was never edited
+if (saved && saved.startsWith("Feladat: Hány pozitív szám") && saved.includes("// Gépelj:")) saved = null;
+ed.value = saved ?? DEFAULT_TEXT;
 update();
 updatePos();
