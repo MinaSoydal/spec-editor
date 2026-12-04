@@ -21,78 +21,80 @@ const PAIRS = [
 ];
 
 const TOOLBAR = [
-  { name: "Labels", items: ["Be:", "Ki:", "Ef:", "Uf:", "Sa:", "Def:"], label: true },
+  { name: "Labels", items: ["In:", "Out:", "Pre:", "Post:", "Aux:", "Def:"], label: true },
   { name: "Logic", items: ["∀", "∃", "∧", "∨", "¬", "→", "⇒", "⇔"] },
   { name: "Sets", items: ["∈", "∉", "⊆", "∪", "∩", "∅", "×"] },
   { name: "Types", items: ["ℕ", "ℤ", "ℝ", "𝕃", "𝕊", "𝕂"] },
   { name: "Relations", items: ["≤", "≥", "≠", "≡"] },
   { name: "Other", items: ["Σ", "Π", "∞", "⌊", "⌋", "⌈", "⌉", "[1..n]"] },
-  { name: "Functions", items: ["SZUMMA", "DARAB", "MAX", "MIN", "VAN", "MINDEN", "KERES", "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL"], label: true },
+  { name: "Functions", items: ["SUM", "COUNT", "MAX", "MIN", "EXISTS", "ALL", "SEARCH", "SELECT", "FILTER", "COPY"], label: true },
 ];
 
-const KEYWORDS = ["SZUMMA", "DARAB", "MAXIND", "MININD", "MAX", "MIN", "VAN", "MINDEN", "KERES",
-  "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL", "ELSŐ", "UTOLSÓ", "mod", "div", "ha", "különben"];
+const KEYWORDS = ["SUM", "COUNT", "MAXIND", "MININD", "MAX", "MIN", "EXISTS", "ALL", "SEARCH",
+  "SELECT", "FILTER", "COPY", "FIRST", "LAST", "mod", "div", "if", "else",
+  // Hungarian course notation is still recognised
+  "SZUMMA", "DARAB", "VAN", "MINDEN", "KERES", "KIVÁLASZT", "KIVÁLOGAT", "MÁSOL"];
 
 const TEMPLATES = {
-  "Summation (Összegzés)": `Feladat: Összegzés
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: s∈ℤ
-Ef: -
-Uf: s=SZUMMA(i=1..n, x[i])`,
-  "Counting (Megszámolás)": `Feladat: Megszámolás
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: db∈ℕ
-Ef: -
-Uf: db=DARAB(i=1..n, T(x[i]))`,
-  "Maximum selection (Maximumkiválasztás)": `Feladat: Maximumkiválasztás
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: maxind∈ℕ, maxért∈ℤ
-Ef: n>0
-Uf: (maxind,maxért)=MAX(i=1..n, x[i])`,
-  "Decision (Eldöntés)": `Feladat: Eldöntés
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: van∈𝕃
-Ef: -
-Uf: van=VAN(i=1..n, T(x[i]))`,
-  "All-decision (Mind eldöntés)": `Feladat: Mind eldöntés
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: mind∈𝕃
-Ef: -
-Uf: mind=MINDEN(i=1..n, T(x[i]))`,
-  "Search (Keresés)": `Feladat: Keresés
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: van∈𝕃, ind∈ℕ
-Ef: -
-Uf: (van,ind)=KERES(i=1..n, T(x[i]))`,
-  "Selection (Kiválasztás)": `Feladat: Kiválasztás
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: ind∈ℕ
-Ef: ∃i∈[1..n]:(T(x[i]))
-Uf: ind=KIVÁLASZT(i≥1, T(x[i]))`,
-  "Copy (Másolás)": `Feladat: Másolás
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: y∈ℤ[1..n]
-Ef: -
-Uf: y=MÁSOL(i=1..n, f(x[i]))`,
-  "Filter (Kiválogatás)": `Feladat: Kiválogatás
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: db∈ℕ, y∈ℤ[1..db]
-Ef: -
-Uf: (db,y)=KIVÁLOGAT(i=1..n, T(x[i]), x[i])`,
-  "Quantifier form (example)": `Feladat: Is the sequence sorted?
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: rendezett∈𝕃
-Ef: -
-Uf: rendezett = ∀i∈[1..n-1]:(x[i] ≤ x[i+1])`,
+  "Summation": `Task: Summation
+In: n∈ℕ, x∈ℤ[1..n]
+Out: s∈ℤ
+Pre: -
+Post: s=SUM(i=1..n, x[i])`,
+  "Counting": `Task: Counting
+In: n∈ℕ, x∈ℤ[1..n]
+Out: cnt∈ℕ
+Pre: -
+Post: cnt=COUNT(i=1..n, P(x[i]))`,
+  "Maximum selection": `Task: Maximum selection
+In: n∈ℕ, x∈ℤ[1..n]
+Out: maxind∈ℕ, maxval∈ℤ
+Pre: n>0
+Post: (maxind,maxval)=MAX(i=1..n, x[i])`,
+  "Decision (exists)": `Task: Decision
+In: n∈ℕ, x∈ℤ[1..n]
+Out: exists∈𝕃
+Pre: -
+Post: exists=EXISTS(i=1..n, P(x[i]))`,
+  "Decision (all)": `Task: All decision
+In: n∈ℕ, x∈ℤ[1..n]
+Out: all∈𝕃
+Pre: -
+Post: all=ALL(i=1..n, P(x[i]))`,
+  "Search": `Task: Search
+In: n∈ℕ, x∈ℤ[1..n]
+Out: found∈𝕃, ind∈ℕ
+Pre: -
+Post: (found,ind)=SEARCH(i=1..n, P(x[i]))`,
+  "Selection": `Task: Selection
+In: n∈ℕ, x∈ℤ[1..n]
+Out: ind∈ℕ
+Pre: ∃i∈[1..n]:(P(x[i]))
+Post: ind=SELECT(i≥1, P(x[i]))`,
+  "Copy": `Task: Copy
+In: n∈ℕ, x∈ℤ[1..n]
+Out: y∈ℤ[1..n]
+Pre: -
+Post: y=COPY(i=1..n, f(x[i]))`,
+  "Filter": `Task: Filter
+In: n∈ℕ, x∈ℤ[1..n]
+Out: cnt∈ℕ, y∈ℤ[1..cnt]
+Pre: -
+Post: (cnt,y)=FILTER(i=1..n, P(x[i]), x[i])`,
+  "Quantifier form (example)": `Task: Is the sequence sorted?
+In: n∈ℕ, x∈ℤ[1..n]
+Out: sorted∈𝕃
+Pre: -
+Post: sorted = ∀i∈[1..n-1]:(x[i] ≤ x[i+1])`,
 };
 
-const DEFAULT_TEXT = `Feladat: How many positive numbers are in the sequence, and is any of them even?
-Be: n∈ℕ, x∈ℤ[1..n]
-Ki: db∈ℕ, van∈𝕃
-Ef: -
-Uf: db=DARAB(i=1..n, x[i]>0) ∧
-    van=VAN(i=1..n, x[i]>0 ∧ páros(x[i]))
-Def: páros: ℤ→𝕃, páros(a) = (a mod 2 = 0)
+const DEFAULT_TEXT = `Task: How many positive numbers are in the sequence, and is any of them even?
+In: n∈ℕ, x∈ℤ[1..n]
+Out: cnt∈ℕ, exists∈𝕃
+Pre: -
+Post: cnt=COUNT(i=1..n, x[i]>0) ∧
+      exists=EXISTS(i=1..n, x[i]>0 ∧ even(x[i]))
+Def: even: ℤ→𝕃, even(a) = (a mod 2 = 0)
 
 // Type: \\A → ∀, \\in → ∈, <= → ≤, \\N → ℕ, x_i → subscript
 `;
@@ -184,7 +186,9 @@ function inline(s) {
   return s;
 }
 
-const LABELS = { be: "Be", ki: "Ki", ef: "Ef", uf: "Uf", sa: "Sa", def: "Def" };
+// English labels; Hungarian (Be/Ki/Ef/Uf/Sa) are accepted too
+const LABELS = { in: "In", input: "In", be: "In", out: "Out", output: "Out", ki: "Out",
+  pre: "Pre", ef: "Pre", post: "Post", uf: "Post", aux: "Aux", sa: "Aux", def: "Def" };
 
 function render(text) {
   const out = [];
@@ -194,7 +198,7 @@ function render(text) {
     if (c) { out.push(`<div class="comment">${esc(c[1].trim())}</div>`); continue; }
     const t = line.match(/^\s*(?:feladat|task)\s*:\s*(.*)$/i);
     if (t) { out.push(`<div class="title">${esc(t[1])}</div>`); continue; }
-    const m = line.match(/^\s*(be|ki|ef|uf|sa|def)\s*:\s?(.*)$/i);
+    const m = line.match(/^\s*(input|output|in|out|pre|post|aux|def|be|ki|ef|uf|sa)\s*:\s?(.*)$/i);
     if (m) {
       out.push(`<div class="row"><div class="label">${LABELS[m[1].toLowerCase()]}:</div><div class="cont">${inline(m[2])}</div></div>`);
     } else {
@@ -209,8 +213,8 @@ function render(text) {
 function check(text) {
   const w = [];
   const code = text.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
-  for (const lab of ["Be", "Ki", "Ef", "Uf"]) {
-    if (!new RegExp(`^\\s*${lab}\\s*:`, "im").test(code)) w.push(`Missing "${lab}:" section.`);
+  for (const [lab, re] of [["In", "in|input|be"], ["Out", "out|output|ki"], ["Pre", "pre|ef"], ["Post", "post|uf"]]) {
+    if (!new RegExp(`^\\s*(${re})\\s*:`, "im").test(code)) w.push(`Missing "${lab}:" section.`);
   }
   const pairs = { "(": ")", "[": "]", "{": "}" };
   const closers = { ")": "(", "]": "[", "}": "{" };
@@ -356,7 +360,7 @@ setTheme(localStorage.getItem("specEditor.theme") ||
 // Start
 let saved = localStorage.getItem(STORE);
 // Replace the old Hungarian example text if it was never edited
-if (saved && saved.startsWith("Feladat: Hány pozitív szám") && saved.includes("// Gépelj:")) saved = null;
+if (saved && (saved.startsWith("Feladat: Hány pozitív szám") || saved.startsWith("Feladat: How many positive")) && /\/\/ (Gépelj|Type):/.test(saved)) saved = null;
 ed.value = saved ?? DEFAULT_TEXT;
 update();
 updatePos();
